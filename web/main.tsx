@@ -4,10 +4,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './components/App.js';
 import { Landing } from './components/landing/Landing.js';
+import { applyNoTrackParam, dropIfNoTrack } from './no-track.js';
 import { canonicalisePath, isLandingPath } from './router.js';
 
 // before the first render, so the app never sees a path it doesn't route
 canonicalisePath();
+// before analytics loads, so the first page view is already dropped
+applyNoTrackParam(window.location.search);
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('index.html is missing the #root element');
@@ -22,6 +25,6 @@ createRoot(rootEl).render(
     {/* production only: in dev the package loads its debug script from
         va.vercel-scripts.com, which the csp rightly blocks. in production it
         loads /_vercel/insights/script.js from our own domain, cookieless */}
-    {import.meta.env.PROD && <Analytics />}
+    {import.meta.env.PROD && <Analytics beforeSend={dropIfNoTrack} />}
   </StrictMode>,
 );

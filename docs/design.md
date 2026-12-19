@@ -155,9 +155,11 @@ The site holds no Anthropic key. Users paste their own, kept in session storage 
 - **The browser header:** browser calls need the `anthropic-dangerous-direct-browser-access` header. It warns against shipping a developer's own key in a page; here the key is the visitor's own, which is the case it exists for.
 - **Guarded in CI:** a lint rule fails any code in the app that reads `ANTHROPIC_API_KEY`. The one exception is the developer-only `eval:live` script.
 
-### No database
+### No user data on the server
 
-There are no accounts, no sessions and no server state. A manager ID is public, so it needs no login. The report cache and the chat history live in the browser and travel with each request. This keeps the app free to host, means there is no personal data to protect on the server, and removes a whole class of failures. The cost is that history doesn't follow a user across devices, which is acceptable for a weekly tool.
+There are no accounts, no sessions and no per-user server state. A manager ID is public, so it needs no login. The report cache and the chat history live in the browser and travel with each request. This keeps the app free to host, means there is no user record to protect on the server, and removes a whole class of failures. The cost is that history doesn't follow a user across devices, which is acceptable for a weekly tool.
+
+The one thing the server keeps is a private usage count in Redis (`lib/usage-counter.ts`): reports per day, and an estimate of unique teams from an HMAC-SHA256 of the manager ID added to a HyperLogLog. The raw ID is never stored or logged. Counting happens after the response is sent, with a short timeout and every error swallowed, so it can't slow or break a report, and it is off when its environment variables are missing. Daily counts expire after 400 days. `npm run stats` reads them; there is no public stats endpoint.
 
 ### The blend over the two-part model alone
 

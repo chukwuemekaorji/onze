@@ -133,10 +133,11 @@ The aim was numbers that hold up, not numbers that look good.
 
 onze is bring-your-own-key. The site has no Anthropic key and no server that could see yours.
 
-- **Browser to Anthropic, directly.** Your key is kept in your browser's session storage (cleared when the tab closes) or, if you tick "remember", local storage. It is sent only to `api.anthropic.com`. The server's one endpoint takes a manager ID and nothing else.
-- **Nothing stored server-side.** No database, no accounts, no logs of keys or chats. Your chat history lives in your browser and is sent with each question.
+- **Browser to Anthropic, directly.** Your key is kept in your browser's session storage (cleared when the tab closes) or, if you tick "remember", local storage. It is sent only to `api.anthropic.com`. The server's one endpoint takes a manager ID and never your key.
+- **No personal data stored server-side.** No accounts, no logs of keys or chats. Your chat history lives in your browser and is sent with each question.
 - **A tight Content Security Policy.** Scripts and styles load only from the site itself, with no inline code. The page can connect only to itself and to Anthropic. So even if something injected markup into the page, it couldn't run a script or send your key anywhere else. The model's replies are escaped before they're rendered.
 - **Analytics without tracking you.** onze uses cookieless, first-party Vercel Web Analytics, with no personal data and no third-party scripts.
+- **Counting without identifying you.** onze counts reports and estimates unique teams with a keyed hash in a HyperLogLog, and never stores team IDs.
 - **Guarded in CI.** A lint rule fails the build if the app's code ever reads an Anthropic key from the environment.
 
 **Why the request says "dangerous-direct-browser-access".** Anthropic's API refuses calls from a browser unless the request carries the header `anthropic-dangerous-direct-browser-access: true`. The name is a warning to developers not to put their own key in a public web page, where any visitor could read it and spend it. onze does the opposite: the key belongs to the person using the page and goes from their browser to Anthropic only. That is the case the header is there for. For extra peace of mind, use a key from a separate workspace with a monthly spend limit.
@@ -147,7 +148,7 @@ Without a key you still get the full analysis and a basic written report; only t
 
 - **Language:** TypeScript everywhere, in strict mode.
 - **Frontend:** React 19 and Vite, with Motion for animation (respecting reduced-motion settings) and self-hosted fonts.
-- **Backend:** one Vercel serverless function (`api/summary.ts`) and a small in-memory cache of FPL responses.
+- **Backend:** one Vercel serverless function (`api/summary.ts`) and a small in-memory cache of FPL responses, with Upstash Redis for anonymous usage counts only.
 - **AI:** the Anthropic Messages API, called from the browser.
 - **Testing:** Vitest, ESLint and Prettier, run in GitHub Actions on every push.
 - **Data:** the official FPL API for the live app, plus the vaastav archive for past seasons.
@@ -175,7 +176,7 @@ To look at the interface only, without a Vercel account, use Vite and open the b
 npx vite
 ```
 
-No environment variables are needed. Add your Anthropic key in the app to turn on the AI report and chat.
+No environment variables are needed; without them the usage counter is simply off. Add your Anthropic key in the app to turn on the AI report and chat.
 
 ### Reproduce the results
 

@@ -1,4 +1,5 @@
 import type { AnalysisSummary } from '../lib/analysis-summary.js';
+import { noTrackHeaders } from './no-track.js';
 
 interface SummaryResponseBody {
   analysisSummary: AnalysisSummary;
@@ -16,7 +17,7 @@ export async function fetchSummary(managerId: number): Promise<AnalysisSummary> 
   try {
     const response = await fetch('/api/summary', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...noTrackHeaders() },
       body: JSON.stringify({ managerId }),
     });
     if (!response.ok) {
